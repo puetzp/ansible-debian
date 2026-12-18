@@ -1,0 +1,25 @@
+---
+unbound_conf: |
+  # Unbound configuration file for Debian.
+  #
+  # See the unbound.conf(5) man page.
+  #
+  # See /usr/share/doc/unbound/examples/unbound.conf for a commented
+  # reference config file.
+  #
+  # The following line includes additional configuration files from the
+  # /etc/unbound/unbound.conf.d directory.
+  include-toplevel: "/etc/unbound/unbound.conf.d/*.conf"
+
+unbound_conf_d:
+  remote-control.conf: |
+    remote-control:
+      control-enable: yes
+      # by default the control interface is 127.0.0.1 and ::1 and port 8953
+      # it is possible to use a unix socket too
+      control-interface: /run/unbound.ctl
+  root-auto-trust-anchor-file.conf: |
+    server:
+        # The following line will configure unbound to perform cryptographic
+        # DNSSEC validation using the root trust anchor.
+        auto-trust-anchor-file: "/var/lib/unbound/root.key"

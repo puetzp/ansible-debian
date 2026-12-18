@@ -1,0 +1,44 @@
+---
+- name: Create /etc/unbound/unbound.conf.d
+  ansible.builtin.file:
+    path: /etc/unbound/unbound.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Define variable
+  ansible.builtin.set_fact:
+    _unbound_conf_d: {}
+
+- name: Define unbound configuration files
+  ansible.builtin.set_fact:
+    _unbound_conf_d: "{{ _unbound_conf_d | combine({ '/etc/unbound/unbound.conf.d/' ~ item.key: item.value }) }}"
+  loop: "{{ unbound_conf_d | dict2items }}"
+
+- name: Find existing unbound configuration files
+  ansible.builtin.find:
+    paths: /etc/unbound/unbound.conf.d
+  register: _unbound_conf_d_files
+
+- name: Remove unwanted unbound configuration files
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  when: item.path not in _unbound_conf_d
+  loop: "{{ _unbound_conf_d_files.files }}"
+  notify:
+    - Validate unbound config
+    - Restart unbound
+  
+- name: Create unbound configuration files
+  ansible.builtin.copy:
+    content: "{{ item.value }}"
+    dest: "{{ item.key }}"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ _unbound_conf_d | dict2items }}"
+  notify:
+    - Validate unbound config
+    - Restart unbound
