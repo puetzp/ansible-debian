@@ -1,0 +1,19 @@
+---
+- name: Create /etc/unbound
+  ansible.builtin.file:
+    path: /etc/unbound
+    owner: root
+    group: root
+    mode: '0755'
+    state: directory
+
+- name: Create /etc/unbound/unbound.conf
+  ansible.builtin.copy:
+    content: "{{ unbound_conf }}"
+    dest: /etc/unbound/unbound.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Validate unbound config
+    - Restart unbound

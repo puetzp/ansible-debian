@@ -1,0 +1,26 @@
+---
+- name: Install packages
+  ansible.builtin.apt:
+    name:
+      - unbound
+      - dns-root-data
+    update_cache: true
+    install_recommends: false
+
+- name: Include tasks to manage unbound defaults
+  ansible.builtin.include_tasks: defaults.yml
+  when: unbound_defaults is defined
+
+- name: Include tasks to manage unbound configuration
+  ansible.builtin.include_tasks: conf.yml
+  when: unbound_conf is defined
+
+- name: Include tasks to manage unbound configuration snippets
+  ansible.builtin.include_tasks: conf_d.yml
+  when: unbound_conf_d is defined
+
+- name: Include tasks to override unbound systemd service unit
+  ansible.builtin.include_tasks: systemd_override.yml
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers

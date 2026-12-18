@@ -1,0 +1,28 @@
+---
+- name: Remove /etc/systemd/system/unbound.service.d
+  ansible.builtin.file:
+    path: /etc/systemd/system/unbound.service.d
+    state: absent
+  when: unbound_systemd_override is not defined
+  notify:
+    - Restart unbound
+
+- name: Create /etc/systemd/system/unbound.service.d
+  ansible.builtin.file:
+    path: /etc/systemd/system/unbound.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  when: unbound_systemd_override is defined
+
+- name: Create /etc/systemd/system/unbound.service.d/override.conf
+  ansible.builtin.copy:
+    content: "{{ unbound_systemd_override }}"
+    dest: /etc/systemd/system/unbound.service.d/override.conf
+    owner: root
+    group: root
+    mode: '0644'
+  when: unbound_systemd_override is defined
+  notify:
+    - Restart unbound

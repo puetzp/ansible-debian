@@ -1,0 +1,10 @@
+---
+- name: Create /etc/default/unbound
+  ansible.builtin.copy:
+    content: "{{ unbound_defaults }}"
+    dest: /etc/default/unbound
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Restart unbound
